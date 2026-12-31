@@ -1,0 +1,46 @@
+---
+title: The AI-infused SDLC is a platform problem, not a tooling problem
+description: Handing engineers an AI assistant doesn't change how software gets delivered. Changing the lifecycle itself does.
+date: 2026-12-15
+tags:
+  - AI-Infused SDLC
+  - Platform Engineering
+---
+
+Most organizations adopting AI in engineering start by buying licenses. Everyone gets an assistant, usage dashboards look healthy, and delivery metrics stay exactly where they were. The gap between "engineers use AI" and "the organization delivers differently" is where the real work lives.
+
+## Target the lifecycle, not the keystroke
+
+Code completion helps an individual engineer in the moment. It does not help a team that spends three weeks refining a backlog, or that discovers an architectural problem during integration testing. The highest-leverage AI investments sit at the seams of the lifecycle — requirements decomposition, architectural review, test generation — where work queues up and context gets lost.
+
+## Structured output beats conversational output
+
+An assistant that produces a paragraph of advice creates a reading task. A system that produces a validated user story with Gherkin acceptance criteria, conforming to a schema your tooling already understands, creates leverage.
+
+```ts
+const StorySchema = z.object({
+  title: z.string().min(8),
+  asA: z.string(),
+  iWant: z.string(),
+  soThat: z.string(),
+  acceptanceCriteria: z
+    .array(
+      z.object({
+        given: z.string(),
+        when: z.string(),
+        then: z.string(),
+      }),
+    )
+    .min(1),
+});
+```
+
+Investing in output structure — schemas, validation, retry-on-mismatch — is what turns an AI feature into infrastructure. When the model drifts, validation catches it before a human does.
+
+## Adoption is an engineering requirement
+
+A platform nobody uses is a failed platform, regardless of its architecture. I treat evangelism as part of delivery: pairing with teams, writing the onboarding docs, sitting in the first retrospectives. The engineering effort to make a capability discoverable and trustworthy is usually comparable to the effort to build it.
+
+## Measure cycle time, not token spend
+
+The metrics that justify AI platform investment are the delivery metrics you already track: time from feature intake to refined backlog, defect escape rate, cycle time per story. If those don't move, the platform isn't working — however impressive the demos were.
