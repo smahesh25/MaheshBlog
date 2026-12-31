@@ -1,0 +1,46 @@
+---
+title: What it actually takes to ship a multi-agent system
+description: Multi-agent demos are easy. Multi-agent systems that own a real workflow — with humans, deadlines and consequences — are a different engineering problem.
+date: 2026-12-30
+tags:
+  - Agentic AI
+  - Architecture
+---
+
+Every multi-agent demo looks the same: a clean prompt, three agents that politely take turns, and a result that lands on the happy path. Production is where that illusion breaks. The moment a real workflow depends on your agents — one with human participants, external systems and a deadline — the interesting problems start.
+
+## Agents are services, not personalities
+
+The most useful reframe I've found: stop thinking of agents as characters and start treating them as services with a contract. Each agent needs a defined responsibility, a typed input and output, and an explicit failure mode. If you cannot write down what an agent returns when it fails, you don't have an agent — you have a prompt and some optimism.
+
+```python
+class AvailabilityAgent:
+    """Returns candidate slots, or an explicit failure the supervisor can route on."""
+
+    def run(self, request: SchedulingRequest) -> AgentResult[list[Slot]]:
+        try:
+            slots = self.calendar.find_slots(request.participants, request.window)
+        except CalendarUnavailable as exc:
+            return AgentResult.failed(reason="calendar_unavailable", retryable=True, detail=str(exc))
+
+        if not slots:
+            return AgentResult.failed(reason="no_availability", retryable=False)
+
+        return AgentResult.ok(slots, confidence=self.score(slots))
+```
+
+The shape matters more than the framework. Every call returns something the orchestrator can branch on without parsing prose.
+
+## Design the escalation path first
+
+In any workflow that touches real people, the question that matters is not "what does the system do when it works?" but "what does it do when it doesn't?" Before writing orchestration logic, I map every point where the system must hand control back to a human, and what state it hands over. That map constrains the architecture far more usefully than the happy path does.
+
+## Determinism where you can afford it
+
+Not every step needs a model. Routing, validation, retries and state transitions are usually better as plain code. Reserve model calls for the steps that genuinely require judgment. The systems that hold up in production tend to be mostly deterministic scaffolding with a few well-placed reasoning steps — not an LLM calling an LLM calling an LLM.
+
+## Observability is the whole game
+
+When something goes wrong in a multi-agent run, "the AI got it wrong" is not a diagnosis. You need the full trace: which agent ran, what it received, what it returned, how long it took, what it cost. Without that, debugging is guesswork and improvement is impossible. Build the trace view before you build the third agent.
+
+The teams that succeed with agentic AI aren't the ones with the cleverest prompts. They're the ones who treated it as a distributed systems problem that happens to involve language models.
